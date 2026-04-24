@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>冰塊與甜心 | 線上點餐</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f0f9ff; }
+        .ice-card:hover { transform: translateY(-5px); transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white shadow-md p-4 sticky top-0 z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold text-blue-500">🍧 羊花慶冰店-冰塊與甜心</h1>
+            <div class="space-x-4">
+                <a href="#menu" class="hover:text-blue-400">美味菜單</a>
+                <button onclick="toggleCart()" class="bg-blue-500 text-white px-4 py-2 rounded-full hover:bg-blue-600">
+                    購物車 (<span id="cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-blue-100 py-16 text-center">
+        <h2 class="text-4xl font-bold text-gray-800">夏天最好的救贖，就在這一碗。</h2>
+        <p class="text-gray-600 mt-4">100% 天然食材，手工熬煮配料</p>
+    </header>
+
+    <main id="menu" class="container mx-auto py-12 px-4">
+        <h3 class="text-2xl font-bold mb-8 text-center">精選冰品</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            
+            <div class="ice-card bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="h-48 bg-orange-200 flex items-center justify-center text-5xl">🥭</div>
+                <div class="p-6">
+                    <h4 class="font-bold text-xl">盛夏芒果雪花冰</h4>
+                    <p class="text-gray-500 text-sm mt-2">採用愛文芒果，搭配煉乳與手工布丁。</p>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-blue-600 font-bold text-lg">$150</span>
+                        <button onclick="addToCart('盛夏芒果雪花冰', 150)" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">加入購物車</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ice-card bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="h-48 bg-purple-200 flex items-center justify-center text-5xl">🍵</div>
+                <div class="p-6">
+                    <h4 class="font-bold text-xl">宇治金時刨冰</h4>
+                    <p class="text-gray-500 text-sm mt-2">京都抹茶粉，搭配綿密紅豆與Q彈白玉。</p>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-blue-600 font-bold text-lg">$120</span>
+                        <button onclick="addToCart('宇治金時刨冰', 120)" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">加入購物車</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ice-card bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="h-48 bg-pink-200 flex items-center justify-center text-5xl">🍓</div>
+                <div class="p-6">
+                    <h4 class="font-bold text-xl">草莓戀人雪酪</h4>
+                    <p class="text-gray-500 text-sm mt-2">酸甜草莓與自製草莓醬，少女心大爆發。</p>
+                    <div class="mt-4 flex justify-between items-center">
+                        <span class="text-blue-600 font-bold text-lg">$140</span>
+                        <button onclick="addToCart('草莓戀人雪酪', 140)" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">加入購物車</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="cart-sidebar" class="fixed right-0 top-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] p-6">
+        <div class="flex justify-between items-center mb-6">
+            <h3 class="text-xl font-bold">您的訂單</h3>
+            <button onclick="toggleCart()" class="text-gray-500">關閉</button>
+        </div>
+        <div id="cart-items" class="space-y-4 max-h-[60vh] overflow-y-auto">
+            </div>
+        <div class="border-t mt-6 pt-4">
+            <div class="flex justify-between font-bold text-lg">
+                <span>總計：</span>
+                <span id="cart-total">$0</span>
+            </div>
+
+            <div class="mt-6 border-t pt-4 space-y-3">
+                <h4 class="font-bold text-gray-700">客戶聯絡資訊</h4>
+                <input type="text" id="customer-name" placeholder="您的姓名" class="w-full border rounded px-3 py-2 text-sm">
+                <input type="tel" id="customer-phone" placeholder="聯絡電話" class="w-full border rounded px-3 py-2 text-sm">
+            </div>
+
+            <button onclick="checkout()" class="w-full bg-green-500 text-white py-3 rounded-lg mt-4 font-bold hover:bg-green-600">
+                送出訂單
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let cart = [];
+        let total = 0;
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('translate-x-full');
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCart();
+            // 點擊後自動打開購物車
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.remove('translate-x-full');
+        }
+
+        function updateCart() {
+            const cartItems = document.getElementById('cart-items');
+            const cartCount = document.getElementById('cart-count');
+            const cartTotal = document.getElementById('cart-total');
+            
+            cartItems.innerHTML = '';
+            total = 0;
+
+            cart.forEach((item, index) => {
+                total += item.price;
+                cartItems.innerHTML += `
+                    <div class="flex justify-between items-center border-b pb-2">
+                        <div>
+                            <p class="font-medium">${item.name}</p>
+                            <p class="text-sm text-gray-500">$${item.price}</p>
+                        </div>
+                        <button onclick="removeItem(${index})" class="text-red-500 text-sm">刪除</button>
+                    </div>
+                `;
+            });
+
+            cartCount.innerText = cart.length;
+            cartTotal.innerText = `$${total}`;
+        }
+
+        function removeItem(index) {
+            cart.splice(index, 1);
+            updateCart();
+        }
+
+
+
+
+async function checkout() {
+    const name = document.getElementById('customer-name').value;
+    const phone = document.getElementById('customer-phone').value;
+
+    if (cart.length === 0) return alert('購物車是空的');
+    if (!name || !phone) return alert('請填寫姓名與電話，方便老闆聯絡喔！');
+
+    // 格式化訂單內容：例如 "芒果冰 x2, 抹茶冰 x1"
+    const itemSummary = cart.reduce((acc, item) => {
+        acc[item.name] = (acc[item.name] || 0) + 1;
+        return acc;
+    }, {});
+    const itemsString = Object.entries(itemSummary).map(([name, qty]) => `${name} x${qty}`).join(', ');
+
+    const orderData = {
+        name: name,
+        phone: phone,
+        items: itemsString,
+        total: total
+    };
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbwvzqYOogz3nZASdlWDjUIHMeM-A7iEliknaoY5KupZrlX0FRnMM6DcILxMIrP2oR4/exec';
+    
+    alert('訂單處理中...');
+
+    try {
+        await fetch(scriptURL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify(orderData)
+        });
+        alert('訂單已成功送達！');
+        // 清空欄位與購物車
+        document.getElementById('customer-name').value = '';
+        document.getElementById('customer-phone').value = '';
+        cart = [];
+        updateCart();
+        toggleCart();
+    } catch (e) {
+        alert('系統忙碌中，請稍後再試。');
+    }
+}
+
+
+
+    </script>
+</body>
+</html>
